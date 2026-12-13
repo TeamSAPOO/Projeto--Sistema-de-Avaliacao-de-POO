@@ -72,9 +72,9 @@ Como ler: seta com triângulo vazio é herança; losango cheio é composição (
 
 O modelo conceitual acima mostra só os conceitos e as relações. O diagrama de classes detalha cada classe com atributos e métodos (clique na imagem para ampliar):
 
-[![Diagrama de classes do domínio](docs/diagramaUML/SAPOO_Diagrama_UML.png)](docs/diagramaUML/SAPOO_Diagrama_UML.png)
+[![Diagrama de classes do domínio](docs/diagramas/SAPOO_Diagrama_UML.png)](docs/diagramas/SAPOO_Diagrama_UML.png)
 
-O diagrama de classes foi dividido em dois para que cada um fique legível. O de cima mostra o **domínio**, isto é, as classes que representam a prova. O [segundo diagrama](docs/diagramaService/SAPOO_Diagrama_UML_Servicos_Excecoes.png) mostra o que dá suporte a elas: os serviços, o repositório, o executor de código, o carregador de provas e as exceções. Essa divisão segue a das camadas da arquitetura e evita misturar as regras da prova com detalhes técnicos. Todos os diagramas ficam na pasta [`docs/`](docs/).
+O diagrama de classes foi dividido em dois para que cada um fique legível. O de cima mostra o **domínio**, isto é, as classes que representam a prova. O [segundo diagrama](docs/diagramas/SAPOO_Diagrama_UML_Servicos_Excecoes.png) mostra o que dá suporte a elas: os serviços, o repositório, o executor de código, o carregador de provas e as exceções. Essa divisão segue a das camadas da arquitetura e evita misturar as regras da prova com detalhes técnicos. Todos os diagramas ficam na pasta [`docs/diagramas`](docs/diagramas).
 
 ## Arquitetura
 
