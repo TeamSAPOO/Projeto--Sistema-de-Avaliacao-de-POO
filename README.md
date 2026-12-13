@@ -1,43 +1,81 @@
-# SAPOO — Sistema de Avaliação de Programação Orientada a Objetos
+# SAPOO — Sistema de Avaliação de POO
 
-Sistema web local desenvolvido em Python para criação, aplicação, correção automatizada e monitoramento de avaliações de Programação Orientada a Objetos (POO).
+Sistema para aplicar provas teóricas e práticas de Programação Orientada a Objetos. Projeto 2 da disciplina ES0008 (UFCA).
 
----
+## Modelo conceitual
 
-## Arquitetura e Modularização do Projeto
+O SAPOO modela a aplicação de uma prova. Os conceitos principais são:
 
-O projeto adota uma **arquitetura em camadas** com separação estrita entre o núcleo de Orientação a Objetos (`domain/`), serviços técnicos (`services/`), rotas HTTP (`api/`) e interface visual (`templates/` e `static/`).
+- **Usuários:** `Professor` e `Aluno` herdam de `Usuario` e ganham login (`AutenticavelMixin`) e avisos (`NotificavelMixin`). O `Aluno` tem uma `Acessibilidade` (tempo extra, leitor de tela e alto contraste).
+- **Prova:** pode ser teórica ou prática. É composta por questões, materiais de apoio e uma regra de segurança, e tem um professor como autor.
+- **Questão:** teórica (alternativas, com uma correta) ou prática (5 asserts).
+- **Realização da prova:** é a tentativa de um aluno em uma prova. Guarda as respostas (`Submissao`) e os alertas de infração, e é dela que saem o tempo e a nota.
+- **Submissão:** a resposta de um aluno a uma questão. Na teórica é a alternativa marcada; na prática é o código e o resultado de cada assert.
 
-### Estrutura de Diretórios
+```mermaid
+classDiagram
+    class AutenticavelMixin {
+        <<mixin>>
+    }
+    class NotificavelMixin {
+        <<mixin>>
+    }
+    class Usuario {
+        <<abstract>>
+    }
+    class Prova {
+        <<abstract>>
+    }
+    class Questao {
+        <<abstract>>
+    }
+    class Submissao {
+        <<abstract>>
+    }
 
-```text
-projeto/
-├── main.py                  # Ponto de entrada: cria app = FastAPI(), conecta routers e configura templates/static
-│
-├── domain/                  # Camada de Domínio (núcleo POO: regras de negócio, entidades, herança, mixins e Observer)
-│   ├── mixins.py            # Mixins reutilizáveis (ex.: NotificavelMixin)
-│   ├── usuarios.py          # Usuario, Aluno, Professor e Acessibilidade
-│   ├── provas.py            # Prova, MaterialApoio e RegraSeguranca
-│   ├── questoes.py          # Questao, QuestaoTeorica, QuestaoPratica e Submissao
-│   └── realizacao.py        # RealizacaoProva e AlertaInfracao (padrão Observer)
-│
-├── services/                # Camada de Serviço (operações técnicas isoladas do domínio)
-│   └── executor_codigo.py   # ExecutorCodigo (executa o código Python do aluno contra os casos de teste/asserts)
-│
-├── api/                     # Camada de Transporte HTTP (rotas REST do FastAPI via APIRouter)
-│   ├── auth_routes.py       # POST /login, GET /usuarios/{id}/notificacoes
-│   ├── provas_routes.py     # POST /provas, GET /provas
-│   ├── questoes_routes.py   # POST /provas/{id}/questoes, POST /aluno/responder-teorica
-│   ├── execucao_routes.py   # POST /aluno/testar-codigo, GET /questoes/{id}/asserts
-│   └── monitor_routes.py    # POST /aluno/infracao, GET /professor/monitor/{prova_id}, POST /professor/feedback
-│
-├── templates/               # Camada Visual HTML (renderizada no servidor com Jinja2)
-│   ├── login.html
-│   ├── prof_criar_prova.html
-│   ├── aluno_prova.html
-│   └── prof_monitor.html
-│
-└── static/                  # Arquivos estáticos servidos diretamente ao navegador
-    ├── style.css            # Estilização global e modo de alto contraste
-    └── monitor_aluno.js     # Monitoramento antifraude no navegador (troca de aba e colagem)
+    Usuario <|-- Professor
+    Usuario <|-- Aluno
+    AutenticavelMixin <|-- Professor
+    AutenticavelMixin <|-- Aluno
+    NotificavelMixin <|-- Professor
+    NotificavelMixin <|-- Aluno
+    Aluno "1" *-- "1" Acessibilidade
 
+    Prova <|-- ProvaTeorica
+    Prova <|-- ProvaPratica
+    Prova "1" *-- "0..*" Questao
+    Prova "1" *-- "0..*" MaterialApoio
+    Prova "1" *-- "1" RegraSeguranca
+    Prova "0..*" --> "1" Professor : autor
+
+    Questao <|-- QuestaoTeorica
+    Questao <|-- QuestaoPratica
+    QuestaoTeorica "1" *-- "2..*" Alternativa
+    QuestaoPratica "1" *-- "5" Assert
+
+    RealizacaoProva "0..*" o-- "1" Aluno
+    RealizacaoProva "0..*" o-- "1" Prova
+    RealizacaoProva "1" *-- "0..*" Submissao
+    RealizacaoProva "1" *-- "0..*" AlertaInfracao
+    RealizacaoProva "1" o-- "0..*" NotificavelMixin : observadores
+
+    Submissao <|-- SubmissaoTeorica
+    Submissao <|-- SubmissaoPratica
+    SubmissaoPratica "1" *-- "0..*" ResultadoAssert
+    Submissao "0..*" --> "1" Questao
+    Questao ..> Submissao : cria
+```
+
+Como ler: seta com triângulo vazio é herança; losango cheio é composição (a parte deixa de existir junto com o todo); losango vazio é agregação (os objetos existem de forma independente); seta tracejada é dependência.
+
+## Diagrama de classes (UML)
+
+O modelo conceitual acima mostra só os conceitos e as relações. O diagrama de classes detalha cada classe com atributos e métodos (clique na imagem para ampliar):
+
+[![Diagrama de classes do domínio](docs/diagrama/SAPOO_Diagrama_UML.png)](docs/diagrama/SAPOO_Diagrama_UML.png)
+
+O diagrama de classes foi dividido em dois para que cada um fique legível. O de cima mostra o **domínio**, isto é, as classes que representam a prova. O [segundo diagrama](docs/diagrama/SAPOO_Diagrama_UML_Servicos_Excecoes.png) mostra o que dá suporte a elas: os serviços, o repositório, o executor de código, o carregador de provas e as exceções. Essa divisão segue a das camadas da arquitetura e evita misturar as regras da prova com detalhes técnicos. Todos os diagramas ficam na pasta [`docs/diagrama`](docs/diagrama/).
+
+## Arquitetura
+
+O projeto é dividido em quatro camadas (`api`, `application`, `domain` e `infrastructure`), e cada uma só pode depender das permitidas pela regra de dependência. O documento [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) explica a estrutura de pastas, o motivo de cada arquivo e o fluxo entre as camadas.
