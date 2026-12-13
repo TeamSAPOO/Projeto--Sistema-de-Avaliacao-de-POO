@@ -78,4 +78,4 @@ O diagrama de classes foi dividido em dois para que cada um fique legível. O de
 
 ## Arquitetura
 
-O projeto é dividido em quatro camadas (`api`, `application`, `domain` e `infrastructure`), e cada uma só pode depender das permitidas pela regra de dependência. O documento [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) explica a estrutura de pastas, o motivo de cada arquivo e o fluxo entre as camadas.
+O projeto é dividido em quatro camadas (`api`, `application`, `domain` e `infrastructure`), e cada uma só pode depender das permitidas pela regra de dependência. O documento [`docs/ARQUITETURA.md`](docs/arquitetura.md) explica a estrutura de pastas, o motivo de cada arquivo e o fluxo entre as camadas.
