@@ -3,7 +3,8 @@ class Alternativa:
 
 
 class Assert:
-    pass
+    def __init__(self, codigo):
+        self.codigo = codigo
 
 
 class Questao:
